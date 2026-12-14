@@ -1,0 +1,13 @@
+# Identifiants de la base de données (ne jamais publier)
+back-end/PhP/config/config.php
+
+# Fichiers du système
+.DS_Store
+
+# Dossiers d'éditeur / dépendances
+.vscode/
+node_modules/
+vendor/
+
+# Logs
+*.log
