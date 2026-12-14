@@ -1,8 +1,466 @@
-/* Style visuel un peu style bibliotheque bois sombre ; à la limite, essayer de mettre dans le index
-en haut vers Agora une image du vrai agora (ptetre généré par ia pour faire une DA), puis, plus on scroll plus
-ca fait "cave" ; bibliothèque
+/* ======================================================
+   VARIABLES GRAPHIQUES
+   ====================================================== */
 
-Mettre qlq part pour des titres la police d'écriture de la grèce antique du fameux "Sokrates" en lettre faites en barres
-style un titre
+:root {
+    --nuit: #160f0b;
+    --laiton: #b08a4e;
+    --bois: #3a2314;
+    --flamme: #ff9d2e;
+    --paille: #f1d9a8;
+    --encre: #2b1a0e;
+}
 
-*/
+
+/* ======================================================
+   STYLE GENERAL
+   ====================================================== */
+
+body {
+    min-height: 100vh;
+    margin: 0;
+
+    font-family: "EB Garamond", serif;
+    font-size: 1.15rem;
+
+    color: var(--paille);
+
+    background:
+        radial-gradient(
+            ellipse at 50% 0,
+            #4a2c17,
+            transparent 70%
+        ),
+        var(--nuit);
+}
+
+h1,
+h2,
+h3 {
+    font-family: "Cormorant Garamond", serif;
+    font-weight: 600;
+}
+
+
+/* ======================================================
+   EN-TETE
+   ====================================================== */
+
+header {
+    text-align: center;
+    padding: 0 1rem 3rem;
+
+    background: radial-gradient(
+        ellipse at 50% 45%,
+        #ff9d2e40,
+        transparent 65%
+    );
+}
+
+
+/* ======================================================
+   LANTERNES
+   ====================================================== */
+
+.lanternes {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+}
+
+.lanterne {
+    width: 54px;
+    filter: drop-shadow(0 0 22px #ff8a1f99);
+}
+
+.lanterne:nth-child(even) {
+    margin-top: -28px;
+}
+
+.flamme {
+    animation: vacille 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes vacille {
+    to {
+        opacity: 0.65;
+    }
+}
+
+
+/* ======================================================
+   TITRE DU SITE
+   ====================================================== */
+
+h1 {
+    display: inline-block;
+
+    font-size: clamp(4rem, 13vw, 7.5rem);
+    font-weight: 500;
+
+    padding: 0 1.5rem 0.5rem;
+
+    border-bottom: 1px solid var(--laiton);
+
+    text-shadow: 0 0 30px #ff9d2e66;
+}
+
+
+/* Lien vers la page secrète */
+
+.o {
+    color: inherit;
+    text-decoration: none;
+}
+
+.o:hover,
+.o:focus-visible {
+    color: var(--flamme);
+}
+
+
+/* ======================================================
+   BARRE DE RECHERCHE
+   ====================================================== */
+
+.recherche {
+    max-width: 520px;
+}
+
+.form-control,
+.form-select {
+    background-color: #22140c !important;
+    color: var(--paille) !important;
+
+    border: 2px solid #8a6a3c;
+}
+
+.form-control::placeholder {
+    color: #b99d74;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--flamme);
+
+    box-shadow: 0 0 10px #ff9d2e40;
+
+    outline: none;
+}
+
+
+/* ======================================================
+   EN-TETE DU CATALOGUE
+   ====================================================== */
+
+.entete-catalogue {
+    display: flex;
+    flex-wrap: wrap;
+
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 15px;
+
+    margin-bottom: 15px;
+}
+
+.entete-catalogue h2 {
+    margin: 0;
+}
+
+
+/* ======================================================
+   FILTRES DU CATALOGUE
+   ====================================================== */
+
+.filtres-catalogue {
+    display: flex;
+    flex-wrap: wrap;
+
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 12px;
+}
+
+.filtres-catalogue .form-select {
+    width: auto;
+    min-width: 150px;
+
+    padding: 10px 36px 10px 14px;
+
+    background-color: var(--bois) !important;
+    color: var(--paille);
+
+    border: 1px solid var(--laiton);
+    border-radius: 6px;
+
+    cursor: pointer;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.filtres-catalogue .form-select:hover {
+    border-color: var(--flamme);
+}
+
+.filtres-catalogue .form-select:focus {
+    border-color: var(--flamme);
+
+    box-shadow: 0 0 8px #ff9d2e40;
+}
+
+.filtres-catalogue .form-select option {
+    background-color: var(--bois);
+    color: var(--paille);
+}
+
+
+/* ======================================================
+   COMPTEUR DES OEUVRES
+   ====================================================== */
+
+.compteur-oeuvres {
+    margin-top: 15px;
+    margin-bottom: 20px;
+
+    color: var(--laiton);
+
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+}
+
+
+/* ======================================================
+   COUVERTURES DES LIVRES
+   ====================================================== */
+
+.livre {
+    position: relative;
+
+    width: 100%;
+    aspect-ratio: 2 / 3;
+
+    padding: 0;
+
+    overflow: hidden;
+
+    border: 0;
+    border-radius: 3px 8px 8px 3px;
+
+    background: #5a2a18;
+    color: var(--paille);
+
+    box-shadow:
+        0 10px 24px #000,
+        0 0 28px #ff8a1f26;
+
+    transition:
+        transform 0.2s,
+        box-shadow 0.2s;
+}
+
+.livre img {
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+}
+
+.livre:hover,
+.livre:focus-visible {
+    transform: translateY(-6px) rotate(-1deg);
+
+    box-shadow:
+        0 14px 30px #000,
+        0 0 38px #ff9d2e99;
+}
+
+
+/* ======================================================
+   SYSTEME DE NOTATION EN KOPECKS
+   ====================================================== */
+
+.kopecks {
+    display: inline-flex;
+
+    gap: 3px;
+
+    vertical-align: middle;
+}
+
+.kopecks svg {
+    width: 23px;
+    height: 23px;
+
+    color: #e0b25c;
+}
+
+.kopecks .vide {
+    opacity: 0.3;
+}
+
+.billet .kopecks svg {
+    color: #7a4f14;
+}
+
+
+/* ======================================================
+   MESSAGES DU CATALOGUE
+   ====================================================== */
+
+#liste .catalogue-message {
+    width: 100%;
+
+    padding: 40px 20px;
+
+    text-align: center;
+
+    color: var(--paille);
+}
+
+.catalogue-message h4 {
+    margin-bottom: 15px;
+
+    color: var(--laiton);
+}
+
+
+/* ======================================================
+   PAGINATION
+   ====================================================== */
+
+#pages {
+    display: flex;
+    flex-wrap: wrap;
+
+    gap: 5px;
+}
+
+#pages .page-link {
+    background-color: var(--bois);
+    color: var(--paille);
+
+    border: 1px solid var(--laiton);
+    border-radius: 4px;
+}
+
+#pages .page-link:hover {
+    background-color: var(--laiton);
+    color: var(--nuit);
+}
+
+#pages .page-item.active .page-link {
+    background-color: var(--flamme);
+    color: var(--encre);
+
+    border-color: var(--flamme);
+}
+
+
+/* ======================================================
+   COMMENTAIRES
+   ====================================================== */
+
+.section-commentaires {
+    max-width: 640px;
+}
+
+.commentaires-message {
+    color: var(--laiton);
+
+    text-align: center;
+}
+
+.billet {
+    padding: 1.2rem 1.4rem;
+
+    background: #e8cf9b;
+    color: var(--encre);
+
+    border-radius: 2px;
+
+    box-shadow: 0 10px 20px #000;
+
+    outline: 1px solid var(--laiton);
+    outline-offset: -7px;
+}
+
+
+/* ======================================================
+   FENETRES MODALES
+   ====================================================== */
+
+.modal-content {
+    background: #e8cf9b;
+    color: var(--encre);
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--laiton);
+}
+
+
+/* ======================================================
+   ADAPTATION AUX ECRANS MOBILES
+   ====================================================== */
+
+@media screen and (max-width: 768px) {
+
+    .entete-catalogue {
+        justify-content: center;
+    }
+
+    .filtres-catalogue {
+        width: 100%;
+
+        justify-content: center;
+
+        margin-top: 15px;
+    }
+
+    .filtres-catalogue .form-select {
+        flex: 1 1 140px;
+
+        min-width: 0;
+    }
+
+    .compteur-oeuvres {
+        text-align: center;
+    }
+
+    #pages {
+        gap: 4px;
+    }
+
+}
+
+@media screen and (max-width: 575px) {
+
+    .lanterne:nth-child(2),
+    .lanterne:nth-child(4) {
+        display: none;
+    }
+
+}
+
+
+/* ======================================================
+   ACCESSIBILITE
+   ====================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+
+}
