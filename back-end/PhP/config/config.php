@@ -1,3 +1,4 @@
+
 <?php
 
 class Database {
@@ -8,7 +9,6 @@ class Database {
     private $password = "";
 
     public function connect() {
-
         try {
             $connexion = new PDO(
                 "mysql:host=" . $this->host . ";dbname=" . $this->dbname . ";charset=utf8mb4",

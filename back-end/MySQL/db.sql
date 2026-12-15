@@ -28,9 +28,7 @@ CREATE TABLE IF NOT EXISTS livres (
     genre VARCHAR(100) NOT NULL,
     publication DATE NOT NULL,
     description TEXT NOT NULL,
-
     image VARCHAR(255) DEFAULT NULL,
-    editeur VARCHAR(150) DEFAULT NULL,
 );
 
 
