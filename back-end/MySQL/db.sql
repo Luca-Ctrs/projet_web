@@ -31,11 +31,6 @@ CREATE TABLE IF NOT EXISTS livres (
 
     image VARCHAR(255) DEFAULT NULL,
     editeur VARCHAR(150) DEFAULT NULL,
-    isbn VARCHAR(20) DEFAULT NULL,
-    nombre_pages INT DEFAULT NULL,
-    langue VARCHAR(50) DEFAULT 'Français',
-    saga VARCHAR(150) DEFAULT NULL,
-    tome INT DEFAULT NULL
 );
 
 
