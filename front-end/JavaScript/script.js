@@ -1,3 +1,4 @@
+
 // ======================================================
 // AGORA - FRONT-END
 // Les données du catalogue proviennent du back-end.
@@ -11,6 +12,7 @@
 const $ = id => document.getElementById(id);
 
 let livres = [];
+let critiques = [];
 let page = 1;
 let etatCatalogue = "chargement";
 
@@ -615,6 +617,49 @@ function ouvrirFiche(livre) {
 
 
 // ======================================================
+// AFFICHAGE DES CRITIQUES
+// ======================================================
+
+function afficherCritiques() {
+
+    const zone = $("commentaires");
+
+    if (!critiques.length) {
+
+        zone.innerHTML = `
+            <p class="commentaires-message">
+                Aucune critique disponible pour le moment.
+            </p>
+        `;
+
+        return;
+
+    }
+
+    zone.innerHTML = critiques.map(critique => `
+
+        <div class="critique">
+
+            <h3>${sur(critique.titre)}</h3>
+
+            <p>
+                Livre : ${sur(critique.titre_livre)}
+            </p>
+
+            <p>${sur(critique.contenu)}</p>
+
+            <p>Note : ${sur(critique.note)}/5</p>
+
+            <p>Publié par : ${sur(critique.nom)}</p>
+
+        </div>
+
+    `).join("");
+
+}
+
+
+// ======================================================
 // EVENEMENTS DE RECHERCHE
 // ======================================================
 
@@ -703,9 +748,6 @@ $("commentaires").addEventListener("click", evenement => {
 // COMMUNICATION AVEC LE BACK-END
 // ======================================================
 
-// Le chemin PHP de la V5 est conservé provisoirement.
-// Il sera adapté lorsque le véritable back-end sera prêt.
-
 async function chargerLivres() {
 
     etatCatalogue = "chargement";
@@ -715,7 +757,11 @@ async function chargerLivres() {
 
     try {
 
-        const reponse = await fetch("/back-end/PhP/api/livres.php");
+        // Connexion à l'API PHP sur WAMP.
+
+        const reponse = await fetch(
+            "http://localhost/test%20projet/back-end/PhP/api/livres.php"
+        );
 
 
         if (!reponse.ok) {
@@ -730,18 +776,19 @@ async function chargerLivres() {
         const donnees = await reponse.json();
 
 
-        if (!Array.isArray(donnees)) {
+        if (!Array.isArray(donnees.livres) ||
+            !Array.isArray(donnees.critiques)) {
 
             throw new Error(
-                "Le format du catalogue est incorrect."
+                "Le format des données est incorrect."
             );
 
         }
 
 
-        // Les œuvres proviennent exclusivement du back-end.
+        // Les œuvres et les critiques proviennent du back-end.
 
-        livres = donnees.filter(livre =>
+        livres = donnees.livres.filter(livre =>
 
             livre !== null
 
@@ -752,6 +799,8 @@ async function chargerLivres() {
             && typeof livre.auteur === "string"
 
         );
+
+        critiques = donnees.critiques;
 
 
         etatCatalogue = "pret";
@@ -764,6 +813,8 @@ async function chargerLivres() {
 
         afficher();
 
+        afficherCritiques();
+
 
     } catch (erreur) {
 
@@ -774,9 +825,13 @@ async function chargerLivres() {
 
         livres = [];
 
+        critiques = [];
+
         etatCatalogue = "erreur";
 
         afficher();
+
+        afficherCritiques();
 
     }
 
