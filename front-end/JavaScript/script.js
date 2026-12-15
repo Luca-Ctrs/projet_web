@@ -715,7 +715,7 @@ async function chargerLivres() {
 
     try {
 
-        const reponse = await fetch("livres.php");
+        const reponse = await fetch("/back-end/PhP/api/livres.php");
 
 
         if (!reponse.ok) {
