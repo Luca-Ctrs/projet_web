@@ -446,9 +446,12 @@ function afficher() {
 
         const livre = visibles[bouton.dataset.i];
 
+        // Redirection vers la page des critiques du livre.
+
         bouton.onclick = () => {
 
-            ouvrirFiche(livre);
+            window.location.href =
+                `critiques.html?id=${encodeURIComponent(livre.id)}`;
 
         };
 
@@ -484,83 +487,16 @@ function afficher() {
 
 
 // ======================================================
-// FICHE DETAILLEE D'UNE OEUVRE
-// ======================================================
-
-function ouvrirFiche(livre) {
-
-    let date = "Date non renseignée";
-
-    if (livre.publication != null && livre.publication !== "") {
-
-        const annee = Number(livre.publication);
-
-        if (Number.isFinite(annee)) {
-
-            date = annee < 0
-
-                ? `vers ${Math.abs(annee)} av. J.-C.`
-
-                : String(annee);
-
-        } else {
-
-            date = livre.publication;
-
-        }
-
-    }
-
-
-    $("ft").textContent = livre.titre;
-
-
-    $("fc").innerHTML = `
-
-        <p>
-            <strong>Auteur :</strong>
-            ${sur(livre.auteur)}
-        </p>
-
-        <p>
-            <strong>Date de publication :</strong>
-            ${sur(date)}
-        </p>
-
-        <p>
-            <strong>Genre :</strong>
-            ${sur(livre.genre || "Non renseigné")}
-        </p>
-
-        <p>
-            <strong>Présentation de l'œuvre :</strong>
-        </p>
-
-        <p>
-            ${sur(livre.description || "Présentation indisponible.")}
-        </p>
-
-        ${kopecks(livre.note)}
-
-    `;
-
-
-    bootstrap.Modal
-
-        .getOrCreateInstance($("fiche"))
-
-        .show();
-
-}
-
-
-// ======================================================
 // AFFICHAGE DES CRITIQUES
 // ======================================================
 
 function afficherCritiques() {
 
     const zone = $("commentaires");
+
+    if (!zone) {
+        return;
+    }
 
     if (!critiques.length) {
 
@@ -651,35 +587,41 @@ $("pages").addEventListener("click", evenement => {
 // Fonctionnement local en attendant le back-end.
 // ======================================================
 
-$("commentaires").addEventListener("click", evenement => {
+const zoneCommentaires = $("commentaires");
 
-    const bouton = evenement.target.closest(".aime");
+if (zoneCommentaires) {
 
-    if (!bouton) {
-        return;
-    }
+    zoneCommentaires.addEventListener("click", evenement => {
 
-    const compteur = bouton.querySelector("span");
+        const bouton = evenement.target.closest(".aime");
 
-    if (!compteur) {
-        return;
-    }
+        if (!bouton) {
+            return;
+        }
 
-    const actif = bouton.classList.toggle("active");
+        const compteur = bouton.querySelector("span");
 
-    bouton.setAttribute("aria-pressed", actif);
+        if (!compteur) {
+            return;
+        }
 
-    compteur.textContent = Math.max(
+        const actif = bouton.classList.toggle("active");
 
-        0,
+        bouton.setAttribute("aria-pressed", actif);
 
-        (Number(compteur.textContent) || 0)
+        compteur.textContent = Math.max(
 
-        + (actif ? 1 : -1)
+            0,
 
-    );
+            (Number(compteur.textContent) || 0)
 
-});
+            + (actif ? 1 : -1)
+
+        );
+
+    });
+
+}
 
 
 // ======================================================
@@ -777,11 +719,15 @@ async function chargerLivres() {
 // ======================================================
 
 const authModalElement = $("authModal");
+
 const connexionBtn = $("connexionBtn");
+
 const inscriptionBtn = $("inscriptionBtn");
+
 const authModalTitle = $("authModalTitle");
 
 const loginForm = $("loginForm");
+
 const registerForm = $("registerForm");
 
 const authMessage = $("authMessage");
@@ -803,8 +749,6 @@ if (
     const authModal = new bootstrap.Modal(authModalElement);
 
 
-    // OUVRIR LA CONNEXION
-
     connexionBtn.addEventListener("click", function () {
 
         authModalTitle.textContent = "Connexion";
@@ -821,8 +765,6 @@ if (
 
     });
 
-
-    // OUVRIR L'INSCRIPTION
 
     inscriptionBtn.addEventListener("click", function () {
 
@@ -965,3 +907,4 @@ if (loginForm && authMessage) {
 // ======================================================
 
 chargerLivres();
+
