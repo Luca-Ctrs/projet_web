@@ -23,9 +23,6 @@ const LIVRES_PAR_PAGE = 4;
 // FONCTIONS UTILITAIRES
 // ======================================================
 
-// Normalisation des recherches :
-// suppression des accents et des majuscules.
-
 function net(texte) {
 
     return String(texte ?? "")
@@ -35,8 +32,6 @@ function net(texte) {
 
 }
 
-
-// Protection des données affichées dans le HTML.
 
 function sur(texte) {
 
@@ -94,17 +89,13 @@ function sources(livre) {
 
     return [
 
-        // Adresse de la couverture fournie par le back-end.
-
-        livre.couverture_url,
-
-        // Image locale associée à l'identifiant du livre.
-
-        livre.id != null
-            ? `../Images/couvertures/${encodeURIComponent(livre.id)}.jpg`
+        livre.image
+            ? `http://localhost/test%20projet/back-end/image/livres/${encodeURIComponent(livre.image)}`
             : null,
 
-        // Couverture Open Library si un ISBN est fourni.
+        livre.id != null
+            ? `http://localhost/test%20projet/back-end/image/livres/${encodeURIComponent(livre.id)}.jpg`
+            : null,
 
         livre.ean_gf
             ? `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(livre.ean_gf)}-L.jpg?default=false`
@@ -209,61 +200,42 @@ function chargerAuteurs() {
 
 
 // ======================================================
-// FILTRAGE DES EPOQUES
+// FILTRAGE DES GENRES
 // ======================================================
 
 function chargerEpoques() {
 
-    const epoques = [
+    const genres = [
 
         ...new Set(
 
             livres
-                .map(livre => livre.epoque)
+                .map(livre => livre.genre)
                 .filter(Boolean)
 
         )
 
     ];
 
-    const ordre = [
-        "Antiquité",
-        "Moyen Âge",
-        "Moderne",
-        "Contemporaine"
-    ];
-
-
-    epoques.sort((a, b) => {
-
-        const indexA = ordre.includes(a)
-            ? ordre.indexOf(a)
-            : ordre.length;
-
-        const indexB = ordre.includes(b)
-            ? ordre.indexOf(b)
-            : ordre.length;
-
-        return indexA - indexB;
-
-    });
-
 
     $("cat").innerHTML = `
 
         <option value="">
-            Toutes les époques
+            Tous les genres
         </option>
 
     `;
 
 
-    epoques.forEach(epoque => {
+    genres.sort((a, b) => a.localeCompare(b, "fr"));
+
+
+    genres.forEach(genre => {
 
         const option = document.createElement("option");
 
-        option.value = epoque;
-        option.textContent = epoque;
+        option.value = genre;
+        option.textContent = genre;
 
         $("cat").append(option);
 
@@ -277,8 +249,6 @@ function chargerEpoques() {
 // ======================================================
 
 function afficher() {
-
-    // Vérification de l'état du catalogue.
 
     if (etatCatalogue === "chargement") {
 
@@ -308,18 +278,14 @@ function afficher() {
     }
 
 
-    // Récupération des filtres sélectionnés.
-
     const recherche = net($("q").value);
 
-    const epoque = $("cat").value;
+    const genre = $("cat").value;
 
     const auteur = $("auteur").value;
 
     const tri = $("tri").value;
 
-
-    // Recherche et filtrage.
 
     const resultats = livres.filter(livre => {
 
@@ -336,8 +302,8 @@ function afficher() {
         const correspondRecherche =
             texte.includes(recherche);
 
-        const correspondEpoque =
-            !epoque || livre.epoque === epoque;
+        const correspondGenre =
+            !genre || livre.genre === genre;
 
         const correspondAuteur =
             !auteur ||
@@ -347,13 +313,11 @@ function afficher() {
                 .includes(auteur);
 
         return correspondRecherche
-            && correspondEpoque
+            && correspondGenre
             && correspondAuteur;
 
     });
 
-
-    // Tri des œuvres.
 
     resultats.sort((a, b) => {
 
@@ -367,19 +331,19 @@ function afficher() {
 
             case "annee": {
 
-                const anneeA = a.annee == null || a.annee === ""
+                const publicationA = a.publication == null || a.publication === ""
                     ? Infinity
-                    : Number(a.annee);
+                    : Number(a.publication);
 
-                const anneeB = b.annee == null || b.annee === ""
+                const publicationB = b.publication == null || b.publication === ""
                     ? Infinity
-                    : Number(b.annee);
+                    : Number(b.publication);
 
-                if (anneeA === anneeB) {
+                if (publicationA === publicationB) {
                     return 0;
                 }
 
-                return anneeA - anneeB;
+                return publicationA - publicationB;
 
             }
 
@@ -406,14 +370,10 @@ function afficher() {
     });
 
 
-    // Compteur des œuvres.
-
     $("compteur").textContent =
 
         `${resultats.length} œuvre${resultats.length > 1 ? "s" : ""}`;
 
-
-    // Vérification des résultats.
 
     if (resultats.length === 0) {
 
@@ -426,8 +386,6 @@ function afficher() {
 
     }
 
-
-    // Calcul de la pagination.
 
     const total = Math.ceil(
         resultats.length / LIVRES_PAR_PAGE
@@ -442,8 +400,6 @@ function afficher() {
         debut + LIVRES_PAR_PAGE
     );
 
-
-    // Génération des cartes des œuvres.
 
     $("liste").innerHTML = visibles.map((livre, i) => `
 
@@ -486,8 +442,6 @@ function afficher() {
     `).join("");
 
 
-    // Interaction avec les cartes.
-
     document.querySelectorAll(".livre").forEach(bouton => {
 
         const livre = visibles[bouton.dataset.i];
@@ -502,8 +456,6 @@ function afficher() {
 
     });
 
-
-    // Génération des boutons de pagination.
 
     $("pages").innerHTML = Array.from(
 
@@ -539,9 +491,9 @@ function ouvrirFiche(livre) {
 
     let date = "Date non renseignée";
 
-    if (livre.annee != null && livre.annee !== "") {
+    if (livre.publication != null && livre.publication !== "") {
 
-        const annee = Number(livre.annee);
+        const annee = Number(livre.publication);
 
         if (Number.isFinite(annee)) {
 
@@ -550,6 +502,10 @@ function ouvrirFiche(livre) {
                 ? `vers ${Math.abs(annee)} av. J.-C.`
 
                 : String(annee);
+
+        } else {
+
+            date = livre.publication;
 
         }
 
@@ -562,45 +518,27 @@ function ouvrirFiche(livre) {
     $("fc").innerHTML = `
 
         <p>
-
             <strong>Auteur :</strong>
-
             ${sur(livre.auteur)}
-
         </p>
 
-
         <p>
-
-            <strong>Date :</strong>
-
+            <strong>Date de publication :</strong>
             ${sur(date)}
-
         </p>
 
-
         <p>
-
-            <strong>Époque :</strong>
-
-            ${sur(livre.epoque || "Non renseignée")}
-
+            <strong>Genre :</strong>
+            ${sur(livre.genre || "Non renseigné")}
         </p>
 
-
         <p>
-
             <strong>Présentation de l'œuvre :</strong>
-
         </p>
-
 
         <p>
-
-            ${sur(livre.resume || "Présentation indisponible.")}
-
+            ${sur(livre.description || "Présentation indisponible.")}
         </p>
-
 
         ${kopecks(livre.note)}
 
@@ -757,8 +695,6 @@ async function chargerLivres() {
 
     try {
 
-        // Connexion à l'API PHP sur WAMP.
-
         const reponse = await fetch(
             "http://localhost/test%20projet/back-end/PhP/api/livres.php"
         );
@@ -785,8 +721,6 @@ async function chargerLivres() {
 
         }
 
-
-        // Les œuvres et les critiques proviennent du back-end.
 
         livres = donnees.livres.filter(livre =>
 
@@ -834,6 +768,194 @@ async function chargerLivres() {
         afficherCritiques();
 
     }
+
+}
+
+
+// ======================================================
+// CONNEXION ET INSCRIPTION
+// ======================================================
+
+const authModalElement = $("authModal");
+const connexionBtn = $("connexionBtn");
+const inscriptionBtn = $("inscriptionBtn");
+const authModalTitle = $("authModalTitle");
+
+const loginForm = $("loginForm");
+const registerForm = $("registerForm");
+
+const authMessage = $("authMessage");
+
+
+// ======================================================
+// OUVERTURE DES FORMULAIRES
+// ======================================================
+
+if (
+    authModalElement &&
+    connexionBtn &&
+    inscriptionBtn &&
+    authModalTitle &&
+    loginForm &&
+    registerForm
+) {
+
+    const authModal = new bootstrap.Modal(authModalElement);
+
+
+    // OUVRIR LA CONNEXION
+
+    connexionBtn.addEventListener("click", function () {
+
+        authModalTitle.textContent = "Connexion";
+
+        loginForm.classList.remove("d-none");
+
+        registerForm.classList.add("d-none");
+
+        if (authMessage) {
+            authMessage.textContent = "";
+        }
+
+        authModal.show();
+
+    });
+
+
+    // OUVRIR L'INSCRIPTION
+
+    inscriptionBtn.addEventListener("click", function () {
+
+        authModalTitle.textContent = "Inscription";
+
+        registerForm.classList.remove("d-none");
+
+        loginForm.classList.add("d-none");
+
+        if (authMessage) {
+            authMessage.textContent = "";
+        }
+
+        authModal.show();
+
+    });
+
+}
+
+
+// ======================================================
+// TRAITEMENT DE L'INSCRIPTION
+// ======================================================
+
+if (registerForm && authMessage) {
+
+    registerForm.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        authMessage.textContent = "Inscription en cours...";
+
+        authMessage.className = "mb-3";
+
+
+        try {
+
+            const reponse = await fetch(
+                "http://localhost/test%20projet/back-end/PhP/log/inscription.php",
+                {
+                    method: "POST",
+                    body: new FormData(registerForm)
+                }
+            );
+
+
+            const resultat = await reponse.json();
+
+            authMessage.textContent = resultat.message;
+
+            authMessage.classList.add(
+                reponse.ok ? "text-success" : "text-danger"
+            );
+
+
+            if (reponse.ok && resultat.success) {
+
+                registerForm.reset();
+
+            }
+
+
+        } catch (erreur) {
+
+            console.error("Erreur inscription :", erreur);
+
+            authMessage.textContent =
+                "Impossible de contacter le serveur.";
+
+            authMessage.classList.add("text-danger");
+
+        }
+
+    });
+
+}
+
+
+// ======================================================
+// TRAITEMENT DE LA CONNEXION
+// ======================================================
+
+if (loginForm && authMessage) {
+
+    loginForm.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        authMessage.textContent = "Connexion en cours...";
+
+        authMessage.className = "mb-3";
+
+
+        try {
+
+            const reponse = await fetch(
+                "http://localhost/test%20projet/back-end/PhP/log/connexion.php",
+                {
+                    method: "POST",
+                    body: new FormData(loginForm),
+                    credentials: "include"
+                }
+            );
+
+
+            const resultat = await reponse.json();
+
+            authMessage.textContent = resultat.message;
+
+            authMessage.classList.add(
+                reponse.ok ? "text-success" : "text-danger"
+            );
+
+
+            if (reponse.ok && resultat.success) {
+
+                loginForm.reset();
+
+            }
+
+
+        } catch (erreur) {
+
+            console.error("Erreur connexion :", erreur);
+
+            authMessage.textContent =
+                "Impossible de contacter le serveur.";
+
+            authMessage.classList.add("text-danger");
+
+        }
+
+    });
 
 }
 
