@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS livres (
     genre VARCHAR(100) NOT NULL,
     publication DATE NOT NULL,
     description TEXT NOT NULL,
-    image VARCHAR(255) DEFAULT NULL,
+    image VARCHAR(255) DEFAULT NULL
 );
 
 
@@ -71,5 +71,44 @@ CREATE TABLE IF NOT EXISTS likes (
     CONSTRAINT fk_likes_critiques
         FOREIGN KEY (critique_id)
         REFERENCES critiques(id)
+        ON DELETE CASCADE
+);
+
+
+CREATE TABLE reponses (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    critique_id INT NOT NULL,
+    parent_id INT DEFAULT NULL,
+    user_id INT NOT NULL,
+    contenu TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (critique_id)
+        REFERENCES critiques(id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (parent_id)
+        REFERENCES reponses(id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (user_id)
+        REFERENCES users(id)
+        ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS likes_reponses (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    reponse_id INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    UNIQUE (user_id, reponse_id),
+
+    FOREIGN KEY (user_id)
+        REFERENCES users(id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (reponse_id)
+        REFERENCES reponses(id)
         ON DELETE CASCADE
 );

@@ -18,6 +18,8 @@ let etatCatalogue = "chargement";
 
 const LIVRES_PAR_PAGE = 4;
 
+const API = "http://localhost/test%20projet/back-end/PhP";
+
 
 // ======================================================
 // FONCTIONS UTILITAIRES
@@ -90,11 +92,11 @@ function sources(livre) {
     return [
 
         livre.image
-            ? `http://localhost/test%20projet/back-end/image/livres/${encodeURIComponent(livre.image)}`
+            ? `${API}/../image/livres/${encodeURIComponent(livre.image)}`
             : null,
 
         livre.id != null
-            ? `http://localhost/test%20projet/back-end/image/livres/${encodeURIComponent(livre.id)}.jpg`
+            ? `${API}/../image/livres/${encodeURIComponent(livre.id)}.jpg`
             : null,
 
         livre.ean_gf
@@ -446,8 +448,6 @@ function afficher() {
 
         const livre = visibles[bouton.dataset.i];
 
-        // Redirection vers la page des critiques du livre.
-
         bouton.onclick = () => {
 
             window.location.href =
@@ -537,13 +537,17 @@ function afficherCritiques() {
 // EVENEMENTS DE RECHERCHE
 // ======================================================
 
-$("q").addEventListener("input", () => {
+if ($("q")) {
 
-    page = 1;
+    $("q").addEventListener("input", () => {
 
-    afficher();
+        page = 1;
 
-});
+        afficher();
+
+    });
+
+}
 
 
 // ======================================================
@@ -552,13 +556,17 @@ $("q").addEventListener("input", () => {
 
 ["cat", "auteur", "tri"].forEach(id => {
 
-    $(id).addEventListener("change", () => {
+    if ($(id)) {
 
-        page = 1;
+        $(id).addEventListener("change", () => {
 
-        afficher();
+            page = 1;
 
-    });
+            afficher();
+
+        });
+
+    }
 
 });
 
@@ -567,57 +575,19 @@ $("q").addEventListener("input", () => {
 // EVENEMENTS DE PAGINATION
 // ======================================================
 
-$("pages").addEventListener("click", evenement => {
+if ($("pages")) {
 
-    const bouton = evenement.target.closest("[data-p]");
+    $("pages").addEventListener("click", evenement => {
 
-    if (!bouton) {
-        return;
-    }
-
-    page = Number(bouton.dataset.p);
-
-    afficher();
-
-});
-
-
-// ======================================================
-// MENTIONS J'AIME
-// Fonctionnement local en attendant le back-end.
-// ======================================================
-
-const zoneCommentaires = $("commentaires");
-
-if (zoneCommentaires) {
-
-    zoneCommentaires.addEventListener("click", evenement => {
-
-        const bouton = evenement.target.closest(".aime");
+        const bouton = evenement.target.closest("[data-p]");
 
         if (!bouton) {
             return;
         }
 
-        const compteur = bouton.querySelector("span");
+        page = Number(bouton.dataset.p);
 
-        if (!compteur) {
-            return;
-        }
-
-        const actif = bouton.classList.toggle("active");
-
-        bouton.setAttribute("aria-pressed", actif);
-
-        compteur.textContent = Math.max(
-
-            0,
-
-            (Number(compteur.textContent) || 0)
-
-            + (actif ? 1 : -1)
-
-        );
+        afficher();
 
     });
 
@@ -638,7 +608,10 @@ async function chargerLivres() {
     try {
 
         const reponse = await fetch(
-            "http://localhost/test%20projet/back-end/PhP/api/livres.php"
+            `${API}/api/livres.php`,
+            {
+                credentials: "include"
+            }
         );
 
 
@@ -734,6 +707,72 @@ const authMessage = $("authMessage");
 
 
 // ======================================================
+// AFFICHAGE DE L'UTILISATEUR CONNECTE
+// ======================================================
+
+function afficherUtilisateurConnecte() {
+
+    const utilisateurEnregistre =
+        sessionStorage.getItem("agoraUtilisateur");
+
+    if (!utilisateurEnregistre) {
+        return;
+    }
+
+    try {
+
+        const utilisateur = JSON.parse(utilisateurEnregistre);
+
+        if (!utilisateur.nom) {
+            return;
+        }
+
+        // Masquer les boutons de connexion et inscription.
+        if (connexionBtn) {
+            connexionBtn.classList.add("d-none");
+        }
+
+        if (inscriptionBtn) {
+            inscriptionBtn.classList.add("d-none");
+        }
+
+        // Créer le message de bienvenue.
+        const messageBienvenue = document.createElement("span");
+
+        messageBienvenue.className = "text-white ms-2";
+
+        messageBienvenue.textContent =
+            `Bonjour, ${utilisateur.nom}`;
+
+        messageBienvenue.id = "messageBienvenue";
+
+        const parent =
+            connexionBtn?.parentElement ||
+            inscriptionBtn?.parentElement;
+
+        if (parent) {
+            parent.appendChild(messageBienvenue);
+        }
+
+    } catch (erreur) {
+
+        console.error(
+            "Impossible de récupérer l'utilisateur :",
+            erreur
+        );
+
+        sessionStorage.removeItem("agoraUtilisateur");
+
+    }
+
+}
+
+
+// Afficher l'utilisateur si une connexion est enregistrée.
+afficherUtilisateurConnecte();
+
+
+// ======================================================
 // OUVERTURE DES FORMULAIRES
 // ======================================================
 
@@ -803,10 +842,11 @@ if (registerForm && authMessage) {
         try {
 
             const reponse = await fetch(
-                "http://localhost/test%20projet/back-end/PhP/log/inscription.php",
+                `${API}/log/inscription.php`,
                 {
                     method: "POST",
-                    body: new FormData(registerForm)
+                    body: new FormData(registerForm),
+                    credentials: "include"
                 }
             );
 
@@ -861,7 +901,7 @@ if (loginForm && authMessage) {
         try {
 
             const reponse = await fetch(
-                "http://localhost/test%20projet/back-end/PhP/log/connexion.php",
+                `${API}/log/connexion.php`,
                 {
                     method: "POST",
                     body: new FormData(loginForm),
@@ -881,7 +921,20 @@ if (loginForm && authMessage) {
 
             if (reponse.ok && resultat.success) {
 
+                // Enregistrer les informations de l'utilisateur.
+                if (resultat.utilisateur) {
+
+                    sessionStorage.setItem(
+                        "agoraUtilisateur",
+                        JSON.stringify(resultat.utilisateur)
+                    );
+
+                }
+
                 loginForm.reset();
+
+                // Actualiser la page.
+                window.location.reload();
 
             }
 
@@ -907,4 +960,3 @@ if (loginForm && authMessage) {
 // ======================================================
 
 chargerLivres();
-

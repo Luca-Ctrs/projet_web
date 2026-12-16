@@ -1,9 +1,11 @@
 
 // ======================================================
-// AGORA - PAGE DES CRITIQUES
+// AGORA - PAGE DES CRITIQUES ET DISCUSSIONS
 // ======================================================
 
 const $ = id => document.getElementById(id);
+
+const API = "http://localhost/test%20projet/back-end/PhP/api";
 
 
 // ======================================================
@@ -11,12 +13,26 @@ const $ = id => document.getElementById(id);
 // ======================================================
 
 function sur(texte) {
-
     return String(texte ?? "")
         .replace(/[&<>"']/g, caractere =>
             `&#${caractere.charCodeAt(0)};`
         );
+}
 
+
+function formaterDate(date) {
+
+    if (!date) return "";
+
+    const valeur = new Date(date.replace(" ", "T"));
+
+    if (Number.isNaN(valeur.getTime())) return "";
+
+    return valeur.toLocaleDateString("fr-FR", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+    });
 }
 
 
@@ -25,7 +41,6 @@ function sur(texte) {
 // ======================================================
 
 const parametres = new URLSearchParams(window.location.search);
-
 const livreId = parametres.get("id");
 
 
@@ -45,29 +60,39 @@ async function chargerCritiques() {
         $("listeCritiques").innerHTML = "";
 
         return;
-
     }
-
 
     try {
 
-        const reponse = await fetch(
-            "http://localhost/test%20projet/back-end/PhP/api/livres.php"
-        );
+        // Récupération des livres
+        const reponseLivres = await fetch(`${API}/livres.php`);
 
-
-        if (!reponse.ok) {
-            throw new Error("Erreur serveur");
+        if (!reponseLivres.ok) {
+            throw new Error("Impossible de récupérer les livres.");
         }
 
+        const donneesLivres = await reponseLivres.json();
 
-        const donnees = await reponse.json();
 
-
-        const livre = donnees.livres.find(
-            element => String(element.id) === String(livreId)
+        // Récupération des critiques et des réponses
+        const reponseDiscussions = await fetch(
+            `${API}/discussions.php`,
+            {
+                credentials: "include"
+            }
         );
 
+        if (!reponseDiscussions.ok) {
+            throw new Error("Impossible de récupérer les discussions.");
+        }
+
+        const donneesDiscussions = await reponseDiscussions.json();
+
+
+        // Recherche du livre
+        const livre = donneesLivres.livres.find(
+            element => String(element.id) === String(livreId)
+        );
 
         if (!livre) {
 
@@ -79,16 +104,14 @@ async function chargerCritiques() {
             $("listeCritiques").innerHTML = "";
 
             return;
-
         }
 
 
-        // ======================================================
+        // ==================================================
         // INFORMATIONS DU LIVRE
-        // ======================================================
+        // ==================================================
 
         $("titreLivre").textContent = livre.titre;
-
 
         $("informationsLivre").innerHTML = `
 
@@ -122,31 +145,115 @@ async function chargerCritiques() {
         `;
 
 
-        // ======================================================
-        // RECUPERATION DES CRITIQUES DU LIVRE
-        // ======================================================
+        // ==================================================
+        // FILTRER LES CRITIQUES DU LIVRE
+        // ==================================================
 
-        const critiques = donnees.critiques.filter(
+        const critiques = donneesDiscussions.critiques.filter(
             critique => String(critique.livre_id) === String(livreId)
         );
 
+        const reponses = donneesDiscussions.reponses || [];
 
-        afficherCritiques(critiques);
+        afficherCritiques(critiques, reponses);
 
 
     } catch (erreur) {
 
-        console.error(erreur);
+        console.error("Erreur de chargement :", erreur);
 
         $("titreLivre").textContent = "Erreur de chargement";
 
         $("informationsLivre").textContent =
             "Impossible de récupérer les informations du livre.";
 
-        $("listeCritiques").innerHTML = "";
-
+        $("listeCritiques").innerHTML = `
+            <p class="text-danger">
+                Impossible de charger les discussions.
+            </p>
+        `;
     }
+}
 
+
+// ======================================================
+// CONSTRUIRE LES REPONSES IMBRIQUEES
+// ======================================================
+
+function construireArbre(reponses) {
+
+    const arbre = [];
+    const index = {};
+
+    // Préparer chaque réponse
+    reponses.forEach(reponse => {
+
+        index[reponse.id] = {
+            ...reponse,
+            enfants: []
+        };
+
+    });
+
+
+    // Relier les réponses à leur parent
+    reponses.forEach(reponse => {
+
+        const element = index[reponse.id];
+
+        if (
+            reponse.parent_id !== null &&
+            reponse.parent_id !== "" &&
+            index[reponse.parent_id]
+        ) {
+
+            index[reponse.parent_id].enfants.push(element);
+
+        } else {
+
+            arbre.push(element);
+
+        }
+
+    });
+
+    return arbre;
+}
+
+
+// ======================================================
+// AFFICHER UNE REPONSE ET SES ENFANTS
+// ======================================================
+
+function afficherUneReponse(reponse) {
+
+    const enfantsHTML = reponse.enfants
+        .map(enfant => afficherUneReponse(enfant))
+        .join("");
+
+    return `
+
+        <div class="reponse border-start ps-3 mt-3">
+
+            <div class="p-2">
+
+                <strong>${sur(reponse.nom)}</strong>
+
+                <p class="mb-1">
+                    ${sur(reponse.contenu)}
+                </p>
+
+                <small class="text-muted">
+                    ${sur(formaterDate(reponse.created_at))}
+                </small>
+
+            </div>
+
+            ${enfantsHTML}
+
+        </div>
+
+    `;
 }
 
 
@@ -154,10 +261,9 @@ async function chargerCritiques() {
 // AFFICHER LES CRITIQUES
 // ======================================================
 
-function afficherCritiques(critiques) {
+function afficherCritiques(critiques, toutesLesReponses) {
 
     const zone = $("listeCritiques");
-
 
     if (!critiques.length) {
 
@@ -170,33 +276,64 @@ function afficherCritiques(critiques) {
         `;
 
         return;
-
     }
 
 
-    zone.innerHTML = critiques.map(critique => `
+    zone.innerHTML = critiques.map(critique => {
 
-        <article class="critique mb-4 p-3">
+        // Réponses associées à cette critique
+        const reponsesCritique = toutesLesReponses.filter(
+            reponse =>
+                String(reponse.critique_id) === String(critique.id)
+        );
 
-            <h3>${sur(critique.titre)}</h3>
+        // Construction de l'arbre des réponses
+        const arbre = construireArbre(reponsesCritique);
 
-            <p>
-                ${sur(critique.contenu)}
-            </p>
+        const reponsesHTML = arbre
+            .map(reponse => afficherUneReponse(reponse))
+            .join("");
 
-            <p>
-                <strong>Note :</strong>
-                ${sur(critique.note)}/5
-            </p>
 
-            <p>
-                <strong>Publié par :</strong>
-                ${sur(critique.nom)}
-            </p>
+        return `
 
-        </article>
+            <article class="critique mb-4 p-3 border rounded">
 
-    `).join("");
+                <h3>${sur(critique.titre)}</h3>
+
+                <p>
+                    ${sur(critique.contenu)}
+                </p>
+
+                <p>
+                    <strong>Note :</strong>
+                    ${sur(critique.note)}/5
+                </p>
+
+                <p>
+                    <strong>Publié par :</strong>
+                    ${sur(critique.nom)}
+                </p>
+
+                <div class="discussion mt-4">
+
+                    <h4 class="h5">
+                        Discussion
+                    </h4>
+
+                    ${reponsesHTML || `
+                        <p class="text-muted">
+                            Aucune réponse pour le moment.
+                        </p>
+                    `}
+
+                </div>
+
+            </article>
+
+        `;
+
+    }).join("");
 
 }
 
