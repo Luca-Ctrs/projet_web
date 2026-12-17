@@ -1,0 +1,95 @@
+
+/* PAGE CRITIQUES */
+
+body {
+    background-color: #1c1b19;
+    color: #f5f0e8;
+}
+
+/* TITRES */
+
+h1, h2, h3, h4 {
+    color: #d6b77a;
+}
+
+/* SECTION PRINCIPALE */
+
+.section-commentaires {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+/* LISTE DES CRITIQUES */
+
+#listeCritiques {
+    max-width: 750px;
+    margin: 20px auto;
+}
+
+/* CARTE CRITIQUE */
+
+.critique {
+    background-color: #292724;
+    color: #f5f0e8;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #494239;
+    border-radius: 10px;
+}
+
+/* TEXTE */
+
+.critique p {
+    line-height: 1.6;
+}
+
+.critique strong {
+    color: #d6b77a;
+}
+
+/* DISCUSSIONS */
+
+.discussion {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #494239;
+}
+
+/* RÉPONSES */
+
+.reponse {
+    background-color: #34312c;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 8px;
+}
+
+/* BOUTONS */
+
+button {
+    cursor: pointer;
+}
+
+/* CHAMPS DE TEXTE */
+
+textarea {
+    width: 100%;
+    padding: 12px;
+    background-color: #1c1b19;
+    color: white;
+    border: 1px solid #655944;
+    border-radius: 8px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+    .section-commentaires {
+        padding: 10px;
+    }
+
+    .critique {
+        padding: 15px;
+    }
+}

@@ -1,5 +1,3 @@
-
-
 CREATE DATABASE IF NOT EXISTS projet_web
 CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
@@ -13,6 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
     nom VARCHAR(100) NOT NULL,
     mail VARCHAR(150) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
+    photo_profil VARCHAR(255) DEFAULT NULL,
     role ENUM('utilisateur', 'critique', 'administrateur')
         DEFAULT 'utilisateur',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP

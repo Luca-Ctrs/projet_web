@@ -929,5 +929,91 @@ select:focus-visible {
     .logo-ipssi {
         width: 60px;
     }
-
 }
+
+/* ======================================================
+   ESPACE UTILISATEUR
+====================================================== */
+
+#authButtons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.bouton-icone {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: #f1e7da;
+    color: #60452f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.bouton-icone:hover {
+    background: #e4d1bb;
+}
+
+.bouton-profil {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 2px solid #c5a987;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #e9d7c2;
+    cursor: pointer;
+}
+
+.bouton-profil img,
+.photo-menu {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.photo-menu {
+    width: 42px;
+    height: 42px;
+}
+
+.menu-utilisateur {
+    background: #fffaf3;
+    border: 1px solid #e4d5c3;
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+    color: #60452f;
+}
+
+.menu-utilisateur .dropdown-item {
+    padding: 9px 10px;
+    border-radius: 6px;
+}
+
+.menu-utilisateur .dropdown-item:hover {
+    background: #f1e7da;
+}
+
+.notification-badge {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 20px;
+    background: #b43b32;
+    color: white;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+

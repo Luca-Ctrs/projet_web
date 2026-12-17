@@ -57,26 +57,157 @@
 
     </svg>
 
-
     <!-- En-tête -->
     <header class="entete-site">
 
         <nav class="navigation-utilisateur" aria-label="Navigation utilisateur">
 
-            <button type="button" class="bouton-navigation" id="connexionBtn">
-                Connexion
-            </button>
+            <!-- Boutons pour les visiteurs -->
+            <div id="authButtons">
 
-            <button
-                type="button"
-                class="bouton-navigation bouton-inscription"
-                id="inscriptionBtn"
-            >
-                Inscription
-            </button>
+                <button type="button" class="bouton-navigation" id="connexionBtn">
+                    Connexion
+                </button>
+
+                <button
+                    type="button"
+                    class="bouton-navigation bouton-inscription"
+                    id="inscriptionBtn"
+                >
+                    Inscription
+                </button>
+
+            </div>
+
+            <!-- Espace utilisateur connecté -->
+            <div id="userArea" class="d-none align-items-center gap-3">
+
+                <!-- Notifications -->
+                <div class="dropdown">
+
+                    <button
+                        class="bouton-icone position-relative"
+                        type="button"
+                        id="notificationBtn"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                        aria-label="Notifications"
+                    >
+
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="23"
+                             height="23"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+
+                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+                            <path d="M10 21h4"/>
+
+                        </svg>
+
+                        <span
+                            id="notificationBadge"
+                            class="notification-badge d-none"
+                        >0</span>
+
+                    </button>
+
+                    <div class="dropdown-menu dropdown-menu-end menu-utilisateur p-3"
+                         aria-labelledby="notificationBtn"
+                         style="min-width: 280px;">
+
+                        <h6 class="mb-3">Notifications</h6>
+
+                        <div id="notificationList">
+                            <p class="text-muted small mb-0">
+                                Tu n'as pas encore de notifications.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Profil -->
+                <div class="dropdown">
+
+                    <button
+                        class="bouton-profil"
+                        type="button"
+                        id="profileBtn"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                        aria-label="Ouvrir mon profil"
+                    >
+
+                        <img
+                            id="profileImage"
+                            src="https://ui-avatars.com/api/?name=Utilisateur&background=E9D7C2&color=60452F"
+                            alt="Photo de profil"
+                        >
+
+                    </button>
+
+                    <div
+                        class="dropdown-menu dropdown-menu-end menu-utilisateur p-3"
+                        aria-labelledby="profileBtn"
+                        style="min-width: 230px;"
+                    >
+
+                        <div class="d-flex align-items-center gap-2 mb-3">
+
+                            <img
+                                id="profileImageMenu"
+                                src="https://ui-avatars.com/api/?name=Utilisateur&background=E9D7C2&color=60452F"
+                                alt=""
+                                class="photo-menu"
+                            >
+
+                            <div>
+                                <strong id="profileName">Mon profil</strong>
+                                <div class="small text-muted">
+                                    Lecteur de L'Agøra
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- LIEN MON COMPTE -->
+                        <a class="dropdown-item" href="compte.html">
+                            Mon compte
+                        </a>
+
+                        <a class="dropdown-item" href="mes-critiques.html">
+                            Mes critiques
+                        </a>
+
+                        <a class="dropdown-item" href="parametres.html">
+                            Paramètres
+                        </a>
+
+                        <hr>
+
+                        <button
+                            type="button"
+                            class="dropdown-item text-danger"
+                            id="deconnexionBtn"
+                        >
+                            Déconnexion
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
 
         </nav>
-
 
         <div class="identite-site">
 
@@ -85,7 +216,6 @@
             </h1>
 
         </div>
-
 
         <div class="zone-recherche">
 
@@ -102,7 +232,6 @@
 
     </header>
 
-
     <!-- Catalogue -->
     <main class="container contenu-principal">
 
@@ -113,7 +242,6 @@
                 <h2 id="titre-catalogue">
                     Sur les étagères
                 </h2>
-
 
                 <div class="filtres-catalogue">
 
@@ -136,13 +264,9 @@
 
                     </select>
 
-
                     <select id="cat" class="form-select" aria-label="Genre">
-
                         <option value="">Tous les genres</option>
-
                     </select>
-
 
                     <select id="tri" class="form-select" aria-label="Trier les œuvres">
 
@@ -157,11 +281,9 @@
 
             </div>
 
-
             <p id="compteur" class="compteur-oeuvres" aria-live="polite">
                 Chargement du catalogue...
             </p>
-
 
             <div
                 id="liste"
@@ -169,17 +291,13 @@
                 aria-live="polite"
             ></div>
 
-
             <nav aria-label="Pages du catalogue">
-
                 <ul id="pages" class="pagination justify-content-center mt-4"></ul>
-
             </nav>
 
         </section>
 
     </main>
-
 
     <!-- Fenêtre de connexion et inscription -->
     <div
@@ -209,11 +327,9 @@
 
                 </div>
 
-
                 <div class="modal-body">
 
                     <div id="authMessage" class="mb-3" role="alert"></div>
-
 
                     <!-- Connexion -->
                     <form id="loginForm">
@@ -234,7 +350,6 @@
 
                         </div>
 
-
                         <div class="mb-3">
 
                             <label for="loginPassword" class="form-label">
@@ -251,7 +366,6 @@
 
                         </div>
 
-
                         <button
                             type="submit"
                             class="bouton-navigation bouton-inscription w-100"
@@ -260,7 +374,6 @@
                         </button>
 
                     </form>
-
 
                     <!-- Inscription -->
                     <form id="registerForm" class="d-none">
@@ -281,7 +394,6 @@
 
                         </div>
 
-
                         <div class="mb-3">
 
                             <label for="registerMail" class="form-label">
@@ -297,7 +409,6 @@
                             >
 
                         </div>
-
 
                         <div class="mb-3">
 
@@ -316,7 +427,6 @@
 
                         </div>
 
-
                         <div class="mb-3">
 
                             <label for="registerConfirmation" class="form-label">
@@ -333,7 +443,6 @@
                             >
 
                         </div>
-
 
                         <button
                             type="submit"
@@ -352,7 +461,6 @@
 
     </div>
 
-
     <!-- Pied de page -->
     <footer class="copyright">
 
@@ -367,7 +475,6 @@
         >
 
     </footer>
-
 
     <!-- JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
