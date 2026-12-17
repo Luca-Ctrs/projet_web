@@ -4,30 +4,120 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Mes critiques - AGORA</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../CSS/style.css">
+
+    <style>
+        body {
+            background-color: #111;
+            color: white;
+        }
+
+        #listeMesCritiques {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        /* Carte d'une critique */
+        #listeMesCritiques .carte-critique {
+            display: block;
+            width: 100%;
+            height: auto;
+            min-height: 0;
+            padding: 25px;
+            margin-bottom: 20px;
+
+            background: #1d1d1d;
+            border: 1px solid #444;
+            border-radius: 10px;
+            box-shadow: none;
+
+            color: white;
+        }
+
+        /* Titre de la critique */
+        #listeMesCritiques .carte-critique h2 {
+            color: #e8bd70;
+            font-size: 1.3rem;
+            margin: 0 0 15px 0;
+        }
+
+        /* Nom du livre */
+        #listeMesCritiques .nom-livre-critique {
+            display: block;
+            width: auto;
+            height: auto;
+            padding: 0;
+            margin-bottom: 15px;
+
+            color: #ccc;
+            background: none;
+            border: none;
+            box-shadow: none;
+
+            text-align: left;
+        }
+
+        /* Texte de la critique */
+        #listeMesCritiques .carte-critique .contenu-critique {
+            color: #ddd;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        /* Séparateur */
+        #listeMesCritiques .carte-critique hr {
+            border-color: #666;
+        }
+
+        /* Note */
+        #listeMesCritiques .carte-critique .note-critique {
+            color: #e8bd70;
+            font-weight: bold;
+            text-align: right;
+            margin-bottom: 0;
+        }
+
+        /* Retour à l'accueil */
+        .retour {
+            color: #e8bd70;
+            text-decoration: none;
+        }
+
+        .retour:hover {
+            text-decoration: underline;
+        }
+    </style>
 </head>
+
 <body>
 
     <main class="container py-5">
-        <h1 class="text-center mb-4">Mes critiques</h1>
 
-        <div class="mx-auto" style="max-width: 700px;">
-            <p class="text-center">
-                Retrouvez ici toutes les critiques que vous avez publiées.
+        <h1 class="text-center mb-3">Mes critiques</h1>
+
+        <p class="text-center text-secondary mb-5">
+            Retrouvez les critiques que vous avez publiées.
+        </p>
+
+        <div id="listeMesCritiques">
+            <p class="text-center text-secondary">
+                Chargement de vos critiques...
             </p>
-
-            <div id="listeMesCritiques">
-                <p class="text-center">Vos critiques apparaîtront ici.</p>
-            </div>
-<div class="text-center mt-4">
-    <a href="index.html">Retour à l'accueil</a>
-</div>
-
-            </div>
         </div>
+
+        <div class="text-center mt-4">
+            <a href="index.html" class="retour">
+                Retour à l'accueil
+            </a>
+        </div>
+
     </main>
+
+    <script src="../JavaScript/mes-critiques.js"></script>
 
 </body>
 </html>

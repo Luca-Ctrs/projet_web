@@ -1,4 +1,3 @@
-
 <?php
 
 class Database {
@@ -11,12 +10,17 @@ class Database {
     public function connect() {
         try {
             $connexion = new PDO(
-                "mysql:host=" . $this->host . ";dbname=" . $this->dbname . ";charset=utf8mb4",
+                "mysql:host=" . $this->host .
+                ";dbname=" . $this->dbname .
+                ";charset=utf8mb4",
                 $this->username,
                 $this->password
             );
 
-            $connexion->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $connexion->setAttribute(
+                PDO::ATTR_ERRMODE,
+                PDO::ERRMODE_EXCEPTION
+            );
 
             return $connexion;
 

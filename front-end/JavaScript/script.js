@@ -1,3 +1,4 @@
+
 // ======================================================
 // AGORA - FRONT-END
 // ======================================================
@@ -633,7 +634,6 @@ async function verifierSession() {
     }
 }
 
-// Vérifier la session dès le chargement de la page.
 verifierSession();
 
 
@@ -837,8 +837,172 @@ if (deconnexionBtn) {
 // NOTIFICATIONS
 // ======================================================
 
-// Pour le moment, les notifications sont visuelles.
-// Nous connecterons ensuite cette partie à la base de données.
+async function chargerNotifications() {
+
+    const liste = $("notificationList");
+    const badge = $("notificationBadge");
+
+    if (!liste || !badge) return;
+
+    if (!sessionStorage.getItem("agoraUtilisateur")) {
+
+        badge.classList.add("d-none");
+
+        liste.innerHTML = `
+            <p class="text-muted small mb-0">
+                Connecte-toi pour voir tes notifications.
+            </p>
+        `;
+
+        return;
+    }
+
+    try {
+
+        const reponse = await fetch(
+            `${API}/api/notifications.php`,
+            {
+                method: "GET",
+                credentials: "include"
+            }
+        );
+
+        if (!reponse.ok) {
+            throw new Error(`Erreur HTTP : ${reponse.status}`);
+        }
+
+        const resultat = await reponse.json();
+
+        if (!resultat.success) {
+            throw new Error(resultat.message || "Erreur de notifications.");
+        }
+
+        const notifications = resultat.notifications || [];
+        const nonLues = Number(resultat.non_lues) || 0;
+
+        badge.textContent = nonLues;
+        badge.classList.toggle("d-none", nonLues === 0);
+
+        if (notifications.length === 0) {
+
+            liste.innerHTML = `
+                <p class="text-muted small mb-0">
+                    Tu n'as pas encore de notifications.
+                </p>
+            `;
+
+            return;
+        }
+
+        liste.innerHTML = notifications.map(notification => `
+
+            <div class="notification-item border-bottom py-2"
+                 data-id="${Number(notification.id)}"
+                 style="${Number(notification.lu) === 0 ? 'font-weight:bold;' : ''}">
+
+                <p class="small mb-1">
+                    ${sur(notification.nom_auteur)}
+                    a répondu à ta critique :
+                    ${sur(notification.titre_critique)}
+                </p>
+
+                <p class="small text-muted mb-1">
+                    ${sur(notification.contenu)}
+                </p>
+
+                <a class="small notification-lien"
+                   href="critiques.html?id=${encodeURIComponent(notification.livre_id)}">
+                    Voir la discussion
+                </a>
+
+            </div>
+
+        `).join("");
+
+    } catch (erreur) {
+
+        console.error("Erreur notifications :", erreur);
+
+        liste.innerHTML = `
+            <p class="text-danger small mb-0">
+                Impossible de charger les notifications.
+            </p>
+        `;
+    }
+}
+
+
+// ======================================================
+// MARQUER UNE NOTIFICATION COMME LUE
+// ======================================================
+
+if ($("notificationList")) {
+
+    $("notificationList").addEventListener("click", async function (event) {
+
+        const lien = event.target.closest(".notification-lien");
+
+        if (!lien) return;
+
+        event.preventDefault();
+
+        const notification = lien.closest(".notification-item");
+
+        if (!notification) return;
+
+        const notificationId = notification.dataset.id;
+        const destination = lien.href;
+
+        const donnees = new FormData();
+
+        donnees.append("notification_id", notificationId);
+
+        try {
+
+            const reponse = await fetch(
+                `${API}/api/notifications.php`,
+                {
+                    method: "POST",
+                    body: donnees,
+                    credentials: "include"
+                }
+            );
+
+            const resultat = await reponse.json();
+
+            if (!reponse.ok || !resultat.success) {
+                throw new Error(
+                    resultat.message || "Impossible de marquer la notification comme lue."
+                );
+            }
+
+            await chargerNotifications();
+
+        } catch (erreur) {
+
+            console.error("Erreur lors du marquage de la notification :", erreur);
+        }
+
+        window.location.href = destination;
+    });
+}
+
+
+// ======================================================
+// CHARGEMENT DES NOTIFICATIONS
+// ======================================================
+
+document.addEventListener("DOMContentLoaded", async function () {
+
+    await verifierSession();
+    await chargerNotifications();
+
+});
+
+if ($("notificationBtn")) {
+
+    $("notificationBtn").addEventListener("click", chargerNotifications);
+}
 
 
 // ======================================================
