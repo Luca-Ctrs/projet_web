@@ -1,8 +1,4 @@
 
-// ======================================================
-// AGORA - PAGE DES CRITIQUES ET DISCUSSIONS
-// ======================================================
-
 const $ = id => document.getElementById(id);
 
 const API = "http://localhost/test%20projet/back-end/PhP/api";
@@ -39,6 +35,26 @@ function formaterDate(date) {
     });
 }
 
+// NOUVEAU : DATE ET HEURE DE PUBLICATION
+
+function formaterDateHeure(date) {
+    if (!date) return "Date inconnue";
+
+    const valeur = new Date(date.replace(" ", "T"));
+
+    if (Number.isNaN(valeur.getTime())) {
+        return "Date inconnue";
+    }
+
+    return valeur.toLocaleString("fr-FR", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
 
 // ======================================================
 // IDENTIFIER LE LIVRE
@@ -53,7 +69,9 @@ const livreId = parametres.get("id");
 // ======================================================
 
 async function verifierSession() {
+
     try {
+
         const reponse = await fetch(SESSION_API, {
             method: "GET",
             credentials: "include",
@@ -76,11 +94,8 @@ async function verifierSession() {
             ? donnees.utilisateur.role
             : null;
 
-        console.log("Réponse du serveur :", donnees);
-        console.log("État de connexion :", utilisateurConnecte);
-        console.log("Rôle :", roleUtilisateur);
-
     } catch (erreur) {
+
         console.error("Erreur de session :", erreur);
         utilisateurConnecte = false;
         roleUtilisateur = null;
@@ -98,44 +113,17 @@ function afficherFormulaireCritique() {
 
     if (!zone) return;
 
-    // Visiteur non connecté
-    if (!utilisateurConnecte) {
-        zone.innerHTML = `
-            <div class="bloc-publication-critique mt-5 p-4 border rounded">
-                <h2>Publier ma propre critique</h2>
-
-                <p class="text-muted">
-                    Connecte-toi pour pouvoir publier une critique.
-                </p>
-            </div>
-        `;
-        return;
-    }
-
-    // Utilisateur simple
     if (
-        roleUtilisateur !== "critique" &&
-        roleUtilisateur !== "administrateur"
+        !utilisateurConnecte ||
+        (
+            roleUtilisateur !== "critique" &&
+            roleUtilisateur !== "administrateur"
+        )
     ) {
-        zone.innerHTML = `
-            <div class="bloc-publication-critique mt-5 p-4 border rounded">
-                <h2>Publier ma propre critique</h2>
-
-                <p class="text-muted">
-                    Cette fonctionnalité est réservée aux critiques
-                    et aux administrateurs.
-                </p>
-
-                <p>
-                    Tu peux demander à devenir critique depuis ton espace
-                    <a href="compte.html">Mon compte</a>.
-                </p>
-            </div>
-        `;
+        zone.innerHTML = "";
         return;
     }
 
-    // Critique ou administrateur
     zone.innerHTML = `
         <div class="bloc-publication-critique mt-5 p-4 border rounded">
 
@@ -213,9 +201,10 @@ function afficherFormulaireCritique() {
         </div>
     `;
 
-    const formulaire = $("formulaireNouvelleCritique");
-
-    formulaire.addEventListener("submit", publierCritique);
+    $("formulaireNouvelleCritique").addEventListener(
+        "submit",
+        publierCritique
+    );
 }
 
 
@@ -249,7 +238,6 @@ async function publierCritique(event) {
 
     if (!titre || !contenu || !note) {
         message.textContent = "Remplis tous les champs.";
-        message.style.color = "#ff8585";
         return;
     }
 
@@ -271,21 +259,7 @@ async function publierCritique(event) {
             credentials: "include"
         });
 
-        const texteReponse = await reponse.text();
-
-        console.log("Réponse de ajouter_critique.php :", texteReponse);
-
-        let resultat;
-
-        try {
-            resultat = JSON.parse(texteReponse);
-        } catch (erreurJSON) {
-            throw new Error(
-                "ajouter_critique.php n'a pas renvoyé du JSON valide. " +
-                "Réponse du serveur : " +
-                (texteReponse.trim() || "(réponse vide)")
-            );
-        }
+        const resultat = await reponse.json();
 
         if (!reponse.ok || !resultat.success) {
             throw new Error(
@@ -293,19 +267,15 @@ async function publierCritique(event) {
             );
         }
 
-        message.textContent = "Ta critique a été publiée !";
-        message.style.color = "#8fd694";
-
+        message.textContent = "Ta critique a été publiée avec succès !";
         $("formulaireNouvelleCritique").reset();
 
         await chargerCritiques();
 
     } catch (erreur) {
 
-        console.error("Erreur de publication de critique :", erreur);
-
+        console.error(erreur);
         message.textContent = erreur.message;
-        message.style.color = "#ff8585";
 
     } finally {
 
@@ -323,20 +293,14 @@ async function chargerCritiques() {
 
     if (!livreId) {
         $("titreLivre").textContent = "Aucun livre sélectionné";
-        $("informationsLivre").textContent =
-            "Retournez au catalogue pour choisir une œuvre.";
-        $("listeCritiques").innerHTML = "";
         return;
     }
 
     try {
+
         const reponseLivres = await fetch(`${API}/livres.php`, {
             credentials: "include"
         });
-
-        if (!reponseLivres.ok) {
-            throw new Error("Impossible de récupérer les livres.");
-        }
 
         const donneesLivres = await reponseLivres.json();
 
@@ -344,10 +308,6 @@ async function chargerCritiques() {
             `${API}/discussions.php`,
             { credentials: "include" }
         );
-
-        if (!reponseDiscussions.ok) {
-            throw new Error("Impossible de récupérer les discussions.");
-        }
 
         const donneesDiscussions = await reponseDiscussions.json();
 
@@ -357,13 +317,8 @@ async function chargerCritiques() {
 
         if (!livre) {
             $("titreLivre").textContent = "Livre introuvable";
-            $("informationsLivre").textContent =
-                "Cette œuvre n'existe pas dans le catalogue.";
-            $("listeCritiques").innerHTML = "";
             return;
         }
-
-        // INFORMATIONS DU LIVRE
 
         $("titreLivre").textContent = livre.titre;
 
@@ -372,16 +327,9 @@ async function chargerCritiques() {
             <p><strong>Genre :</strong> ${sur(livre.genre || "Non renseigné")}</p>
             <p><strong>Publication :</strong> ${sur(livre.publication || "Non renseignée")}</p>
             <p><strong>Présentation :</strong> ${sur(livre.description || "Aucune présentation disponible.")}</p>
-            <p><strong>Note moyenne :</strong>
-                ${livre.note ? Number(livre.note).toFixed(1) + "/5" : "Pas encore noté"}
-            </p>
         `;
 
-        // AFFICHER LE BLOC DE PUBLICATION
-
         afficherFormulaireCritique();
-
-        // FILTRER LES CRITIQUES DU LIVRE
 
         const critiques = donneesDiscussions.critiques.filter(
             critique => String(critique.livre_id) === String(livreId)
@@ -395,17 +343,12 @@ async function chargerCritiques() {
         afficherCritiques(critiques, reponses);
 
     } catch (erreur) {
+
         console.error("Erreur de chargement :", erreur);
 
         $("titreLivre").textContent = "Erreur de chargement";
         $("informationsLivre").textContent =
             "Impossible de récupérer les informations du livre.";
-
-        $("listeCritiques").innerHTML = `
-            <p class="text-danger">
-                Impossible de charger les discussions.
-            </p>
-        `;
     }
 }
 
@@ -415,6 +358,7 @@ async function chargerCritiques() {
 // ======================================================
 
 function construireArbre(reponses) {
+
     const arbre = [];
     const index = {};
 
@@ -426,6 +370,7 @@ function construireArbre(reponses) {
     });
 
     reponses.forEach(reponse => {
+
         const element = index[reponse.id];
 
         if (
@@ -454,7 +399,7 @@ function formulaireReponse(critiqueId, parentId = "", masque = false) {
 
     if (!utilisateurConnecte) {
         return `
-            <p class="text-muted small mt-2 message-connexion">
+            <p class="text-muted small mt-2">
                 Connecte-toi pour participer à la discussion.
             </p>
         `;
@@ -489,6 +434,7 @@ function formulaireReponse(critiqueId, parentId = "", masque = false) {
 // ======================================================
 
 function afficherMasquerFormulaire(identifiant) {
+
     const formulaire = document.getElementById(identifiant);
 
     if (!formulaire) return;
@@ -501,6 +447,7 @@ function afficherMasquerFormulaire(identifiant) {
     );
 
     if (formulaireOuvert === formulaire) {
+
         formulaire.style.display = "none";
 
         if (formulairePrincipal) {
@@ -536,15 +483,13 @@ function afficherMasquerFormulaire(identifiant) {
 // ======================================================
 
 async function publierReponse(event, critiqueId, parentId) {
+
     event.preventDefault();
 
     const formulaire = event.target;
     const bouton = formulaire.querySelector("button");
 
-    const contenu = formulaire
-        .querySelector("textarea")
-        .value
-        .trim();
+    const contenu = formulaire.querySelector("textarea").value.trim();
 
     if (!contenu) {
         alert("Écris un message avant de publier.");
@@ -564,33 +509,18 @@ async function publierReponse(event, critiqueId, parentId) {
     }
 
     try {
+
         const reponse = await fetch(`${API}/repondre.php`, {
             method: "POST",
             body: donnees,
             credentials: "include"
         });
 
-        // CORRECTION : lire d'abord la réponse comme du texte
-        const texteReponse = await reponse.text();
-
-        console.log("Réponse de repondre.php :", texteReponse);
-
-        let resultat;
-
-        try {
-            resultat = JSON.parse(texteReponse);
-        } catch (erreurJSON) {
-            throw new Error(
-                "repondre.php n'a pas renvoyé du JSON valide. " +
-                "Réponse du serveur : " +
-                (texteReponse.trim() || "(réponse vide)")
-            );
-        }
+        const resultat = await reponse.json();
 
         if (!reponse.ok || !resultat.success) {
             throw new Error(
-                resultat.message ||
-                `Impossible de publier (HTTP ${reponse.status}).`
+                resultat.message || "Impossible de publier la réponse."
             );
         }
 
@@ -600,7 +530,8 @@ async function publierReponse(event, critiqueId, parentId) {
         await chargerCritiques();
 
     } catch (erreur) {
-        console.error("Erreur de publication :", erreur);
+
+        console.error(erreur);
         alert(erreur.message);
 
         bouton.disabled = false;
@@ -610,7 +541,7 @@ async function publierReponse(event, critiqueId, parentId) {
 
 
 // ======================================================
-// LIKER OU RETIRER UN LIKE SUR UNE CRITIQUE
+// LIKER UNE CRITIQUE
 // ======================================================
 
 async function gererLike(critiqueId, bouton) {
@@ -623,6 +554,7 @@ async function gererLike(critiqueId, bouton) {
     bouton.disabled = true;
 
     try {
+
         const donnees = new FormData();
         donnees.append("critique_id", critiqueId);
 
@@ -635,13 +567,12 @@ async function gererLike(critiqueId, bouton) {
         const resultat = await reponse.json();
 
         if (!reponse.ok || !resultat.success) {
-            throw new Error(
-                resultat.message || "Impossible de modifier le like."
-            );
+            throw new Error(resultat.message || "Erreur de like.");
         }
 
         const critique = bouton.closest(".critique");
         const compteur = critique.querySelector(".nombre-likes");
+
         const aime = resultat.aime === true;
 
         bouton.classList.toggle("like-actif", aime);
@@ -651,16 +582,19 @@ async function gererLike(critiqueId, bouton) {
         compteur.textContent = resultat.nombre_likes;
 
     } catch (erreur) {
-        console.error("Erreur de like :", erreur);
+
+        console.error(erreur);
         alert(erreur.message);
+
     } finally {
+
         bouton.disabled = false;
     }
 }
 
 
 // ======================================================
-// LIKER OU RETIRER UN LIKE SUR UNE REPONSE
+// LIKER UNE REPONSE
 // ======================================================
 
 async function gererLikeReponse(reponseId, bouton) {
@@ -673,6 +607,7 @@ async function gererLikeReponse(reponseId, bouton) {
     bouton.disabled = true;
 
     try {
+
         const donnees = new FormData();
         donnees.append("reponse_id", reponseId);
 
@@ -685,9 +620,7 @@ async function gererLikeReponse(reponseId, bouton) {
         const resultat = await reponse.json();
 
         if (!reponse.ok || !resultat.success) {
-            throw new Error(
-                resultat.message || "Impossible de modifier le like."
-            );
+            throw new Error(resultat.message || "Erreur de like.");
         }
 
         const zoneReponse = bouton.closest(".reponse");
@@ -705,16 +638,19 @@ async function gererLikeReponse(reponseId, bouton) {
         compteur.textContent = resultat.nombre_likes;
 
     } catch (erreur) {
-        console.error("Erreur de like sur la réponse :", erreur);
+
+        console.error(erreur);
         alert(erreur.message);
+
     } finally {
+
         bouton.disabled = false;
     }
 }
 
 
 // ======================================================
-// AFFICHER UNE REPONSE ET SES ENFANTS
+// AFFICHER UNE REPONSE
 // ======================================================
 
 function afficherUneReponse(reponse, critiqueId) {
@@ -740,7 +676,7 @@ function afficherUneReponse(reponse, critiqueId) {
                 </p>
 
                 <small class="text-muted">
-                    ${sur(formaterDate(reponse.created_at))}
+                    ${sur(formaterDateHeure(reponse.created_at))}
                 </small>
 
                 <div class="zone-likes-reponse mt-2">
@@ -755,9 +691,7 @@ function afficherUneReponse(reponse, critiqueId) {
                     </button>
 
                     <span class="ms-2">
-                        <strong class="nombre-likes-reponse">
-                            ${nombreLikes}
-                        </strong>
+                        <strong class="nombre-likes-reponse">${nombreLikes}</strong>
                         ${nombreLikes > 1 ? "likes" : "like"}
                     </span>
 
@@ -775,11 +709,7 @@ function afficherUneReponse(reponse, critiqueId) {
                     </div>
                 ` : ""}
 
-                ${formulaireReponse(
-                    critiqueId,
-                    reponse.id,
-                    true
-                )}
+                ${formulaireReponse(critiqueId, reponse.id, true)}
 
             </div>
 
@@ -796,6 +726,8 @@ function afficherUneReponse(reponse, critiqueId) {
 function afficherCritiques(critiques, toutesLesReponses) {
 
     const zone = $("listeCritiques");
+
+    if (!zone) return;
 
     if (!critiques.length) {
         zone.innerHTML = `
@@ -837,6 +769,11 @@ function afficherCritiques(critiques, toutesLesReponses) {
                 <p>
                     <strong>Publié par :</strong>
                     ${sur(critique.nom)}
+                </p>
+
+                <p class="date-publication">
+                    <strong>Publié le :</strong>
+                    ${sur(formaterDateHeure(critique.created_at))}
                 </p>
 
                 <div class="zone-likes mb-3">
@@ -892,12 +829,6 @@ function afficherCritiques(critiques, toutesLesReponses) {
 async function initialiser() {
 
     await verifierSession();
-
-    console.log(
-        "Affichage des discussions. Connecté :",
-        utilisateurConnecte
-    );
-
     await chargerCritiques();
 }
 

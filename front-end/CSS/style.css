@@ -1017,3 +1017,38 @@ select:focus-visible {
 }
 
 
+/* FOND COMMUN DES CRITIQUES */
+.critique {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+
+    background-color: #21150e;
+    background-image:
+        linear-gradient(
+            rgba(16, 11, 7, 0.78),
+            rgba(16, 11, 7, 0.85)
+        ),
+    
+}
+
+.critique h3,
+.critique p,
+.critique strong,
+.critique h4 {
+    position: relative;
+    z-index: 1;
+}
+
+.critique .reponse {
+    background: rgba(16, 11, 7, 0.55);
+    border-color: #b08a4e !important;
+    border-radius: 5px;
+}
+body {
+    background: red !important;
+}
+#listeCritiques .critique {
+    background-image: none !important;
+    background-color: #292724 !important;
+}

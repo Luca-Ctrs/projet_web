@@ -31,8 +31,12 @@ try {
             critiques.note,
             critiques.livre_id,
             critiques.user_id,
+            critiques.created_at,
+
             users.nom,
+
             livres.titre AS titre_livre,
+            livres.auteur AS auteur_livre,
 
             COUNT(DISTINCT likes.id) AS nombre_likes,
 
@@ -62,7 +66,8 @@ try {
             critiques.livre_id,
             critiques.user_id,
             users.nom,
-            livres.titre
+            livres.titre,
+            livres.auteur
 
         ORDER BY critiques.id DESC
     ");
@@ -93,6 +98,7 @@ try {
             reponses.user_id,
             reponses.contenu,
             reponses.created_at,
+
             users.nom,
 
             COUNT(DISTINCT likes_reponses.id) AS nombre_likes,
@@ -157,3 +163,4 @@ try {
     ], JSON_UNESCAPED_UNICODE);
 
 }
+

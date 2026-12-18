@@ -1,4 +1,3 @@
-
 /* PAGE CRITIQUES */
 
 body {
@@ -10,6 +9,27 @@ body {
 
 h1, h2, h3, h4 {
     color: #d6b77a;
+}
+
+/* GRAND BLOC QUI ENTOURE TOUTES LES CRITIQUES (FOND AVEC IMAGE) */
+
+section.section-catalogue {
+    background-image:
+        linear-gradient(
+            rgba(16, 11, 7, 0.45),
+            rgba(16, 11, 7, 0.55)
+        ),
+        url("../Images/fonds/fond-auteurs.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    background-color: #21150e;
+    border: 1px solid rgba(176, 138, 78, 0.65);
+    border-radius: 12px;
+    padding: 30px;
 }
 
 /* SECTION PRINCIPALE */
@@ -27,15 +47,82 @@ h1, h2, h3, h4 {
     margin: 20px auto;
 }
 
-/* CARTE CRITIQUE */
+/* CARTE CRITIQUE : IMAGE DE FOND SUPPRIMÉE */
 
 .critique {
-    background-color: #292724;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background-color: #292724 !important;
+    background-image: none !important;
     color: #f5f0e8;
     padding: 20px;
     margin-bottom: 20px;
     border: 1px solid #494239;
     border-radius: 10px;
+}
+
+/* Couche 1 : lueur chaude qui respire doucement */
+
+.critique::before {
+    content: "";
+    position: absolute;
+    inset: -20%;
+    background:
+        radial-gradient(circle at 20% 25%, rgba(214, 183, 122, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(176, 110, 50, 0.14), transparent 50%);
+    animation: lueur 14s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Couche 2 : fines particules dorées qui montent lentement */
+
+.critique::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: -240px;
+    background-image:
+        radial-gradient(circle at 12% 18%, rgba(214, 183, 122, 0.55) 0 1.4px, transparent 2.4px),
+        radial-gradient(circle at 47% 7%, rgba(214, 183, 122, 0.35) 0 1px, transparent 2px),
+        radial-gradient(circle at 78% 31%, rgba(230, 160, 90, 0.40) 0 1.2px, transparent 2.2px),
+        radial-gradient(circle at 31% 52%, rgba(214, 183, 122, 0.35) 0 1px, transparent 2px),
+        radial-gradient(circle at 91% 64%, rgba(214, 183, 122, 0.55) 0 1.4px, transparent 2.4px),
+        radial-gradient(circle at 58% 77%, rgba(230, 160, 90, 0.35) 0 1px, transparent 2px),
+        radial-gradient(circle at 7% 89%, rgba(214, 183, 122, 0.40) 0 1.2px, transparent 2.2px);
+    background-size: 360px 240px;
+    animation: poussiere 45s linear infinite;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Couche 3 : le contenu, toujours au-dessus */
+
+.critique > * {
+    position: relative;
+    z-index: 2;
+}
+
+@keyframes lueur {
+    from { transform: translate(-3%, -2%) scale(1); opacity: 0.7; }
+    to { transform: translate(3%, 2%) scale(1.1); opacity: 1; }
+}
+
+@keyframes poussiere {
+    from { transform: translateY(0); }
+    to { transform: translateY(-240px); }
+}
+
+/* Respecte les personnes qui désactivent les animations */
+
+@media (prefers-reduced-motion: reduce) {
+    .critique::before,
+    .critique::after {
+        animation: none;
+    }
 }
 
 /* TEXTE */
@@ -82,19 +169,8 @@ textarea {
     border-radius: 8px;
 }
 
-/* RESPONSIVE */
-
-@media (max-width: 600px) {
-    .section-commentaires {
-        padding: 10px;
-    }
-
-    .critique {
-        padding: 15px;
-    }
-}
-
 /* Boutons J'aime non activés */
+
 .like-btn {
     color: white !important;
     border: 1px solid white !important;
@@ -102,6 +178,7 @@ textarea {
 }
 
 /* Boutons J'aime activés */
+
 .like-btn.like-actif {
     color: #ff354f !important;
     border: 1px solid #ff354f !important;
@@ -109,12 +186,14 @@ textarea {
 }
 
 /* Survol */
+
 .like-btn:hover {
     color: #ff354f !important;
     border-color: #ff354f !important;
 }
 
 /* Message affiché aux visiteurs non connectés */
+
 .message-connexion {
     display: block !important;
     color: white !important;
@@ -125,4 +204,29 @@ textarea {
     font-size: 15px !important;
     position: relative;
     z-index: 10;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+    .section-commentaires {
+        padding: 10px;
+    }
+
+    .critique {
+        padding: 15px;
+    }
+
+    section.section-catalogue {
+        background-attachment: scroll;
+        padding: 15px;
+    }
+}
+
+#listeCritiques .critique {
+    background-image: none !important;
+    background-color: #292724 !important;
+}
+.discussion .text-muted {
+    color: white !important;
 }
